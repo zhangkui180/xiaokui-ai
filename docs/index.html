@@ -153,7 +153,7 @@
     </div>
     <button class="hotbtn" id="hotbtn" type="button">高度吻合</button>
     <button class="hotbtn" id="soebtn" type="button">注入重组国资</button>
-    <button class="hotbtn" id="shelfbtn" type="button">地量回平台</button>
+    <button class="hotbtn" id="shelfbtn" type="button">两连板</button>
     <button class="hotbtn" id="newsbtn" type="button">三日大利好</button>
     <button class="hotbtn" id="cbbtn" type="button">可转债博弈</button>
     <button class="hotbtn" id="shortbtn" type="button">短线新战法</button>
@@ -260,7 +260,7 @@ function renderSector() {
 function renderList() {
   renderSector();
   const rows = shown();
-  const scope = breakOnly ? "底部炸板" : shortOnly ? "短线新战法" : cbOnly ? "可转债博弈" : newsOnly ? "三日大利好" : shelfOnly ? "地量回平台" : soeOnly ? "注入重组国资" : hotOnly ? "高度吻合" : sectorOnly ? sectorLabel(topSectorName) : "当前";
+  const scope = breakOnly ? "底部炸板" : shortOnly ? "短线新战法" : cbOnly ? "可转债博弈" : newsOnly ? "三日大利好" : shelfOnly ? "两连板" : soeOnly ? "注入重组国资" : hotOnly ? "高度吻合" : sectorOnly ? sectorLabel(topSectorName) : "当前";
   const cbNote = shortOnly ? "" : cbOnly ? ` · 六条都过 ${cbMeta.picked || 0} · 只差一条 ${cbMeta.near || 0}` : "";
   if (shortOnly) {
     countEl.innerHTML = `${scope} ${rows.length} 只 · ${esc(shortMeta.phase || "最新收盘")}<br>${esc(shortMeta.advice || shortMeta.text || "")}`;
@@ -304,7 +304,7 @@ function renderList() {
       <div class="tags">${tags}</div>
       ${soeNote}
     </button>`;
-  }).join("") || `<p class="empty">${breakOnly ? "这7天没有底部放量的首板炸板。" : shortOnly ? "这次没有筛进短线新战法的股票。" : cbOnly ? "这次没有筛进可转债博弈的正股。" : newsOnly ? "这三天没有筛出来的大利好。" : shelfOnly ? "现在没有还停在阳线脚下的股票。" : soeOnly ? "这 70 只里没有注入、重组或国资大股东。" : hotOnly ? "没有高度吻合的股票。" : sectorOnly ? "这一天没有落在该行业的股票。" : "这一栏没有符合入场条件的股票。"}</p>`;
+  }).join("") || `<p class="empty">${breakOnly ? "这7天没有底部放量的首板炸板。" : shortOnly ? "这次没有筛进短线新战法的股票。" : cbOnly ? "这次没有筛进可转债博弈的正股。" : newsOnly ? "这三天没有筛出来的大利好。" : shelfOnly ? "今天没有两连板。" : soeOnly ? "这 70 只里没有注入、重组或国资大股东。" : hotOnly ? "没有高度吻合的股票。" : sectorOnly ? "这一天没有落在该行业的股票。" : "这一栏没有符合入场条件的股票。"}</p>`;
   const missLine = cbOnly && (cbMeta.missing || []).length ? `<p class="muted cbhead">文章里的${esc((cbMeta.missing || []).join("、"))}已经不在存续转债里。</p>` : "";
   if (missLine) listEl.insertAdjacentHTML("beforeend", missLine);
   listEl.querySelectorAll(".card").forEach(btn => btn.onclick = () => {
@@ -791,17 +791,17 @@ async function showPublishedDetail(row) {
     : (soeDeals[row.code] ? `<p class="muted soe-note">${esc(soeDeals[row.code])}</p>` : "");
   const cap = `<p class="muted capline">总市值 ${capText(row.total_mv)} · 流通市值 ${capText(row.float_mv)}</p>`;
   const scoreHtml = (shelf || news) ? "" : `<span class="score ${scoreCls}">${Number(row.score).toFixed(1)}</span>`;
-  const pill = news ? (row.soe ? "国资" : "三日大利好") : short ? "短线新战法" : broken ? "底部炸板" : shelf ? "地量回平台" : "符合入场";
+  const pill = news ? (row.soe ? "国资" : "三日大利好") : short ? "短线新战法" : broken ? "底部炸板" : shelf ? "两连板" : "符合入场";
   const pillCls = news && row.soe ? "soe" : "yes";
-  const targetLabel = news ? "公告" : short ? "模型" : broken ? "放量" : shelf ? "首板收盘" : "2:1 目标";
-  const targetText = news ? dateLabel(row.news_date) : short ? `${Number(row.score).toFixed(1)}%` : broken ? `${Number(row.score).toFixed(1)} 倍` : (row.target == null ? "—" : Number(row.target).toFixed(2));
-  const stopText = news ? "—" : short ? (row.lbc ? `${row.lbc} 板` : "—") : broken ? dateLabel(row.break_date) : (row.stop == null ? "—" : Number(row.stop).toFixed(2));
+  const targetLabel = news ? "公告" : short ? "模型" : broken ? "放量" : shelf ? "封板" : "2:1 目标";
+  const targetText = news ? dateLabel(row.news_date) : short ? `${Number(row.score).toFixed(1)}%` : broken ? `${Number(row.score).toFixed(1)} 倍` : shelf ? (row.seal || "—") : (row.target == null ? "—" : Number(row.target).toFixed(2));
+  const stopText = news ? "—" : short || shelf ? (row.lbc ? `${row.lbc} 板` : "—") : broken ? dateLabel(row.break_date) : (row.stop == null ? "—" : Number(row.stop).toFixed(2));
   setFloatShares(row.float_mv, row.price);
   detailEl.innerHTML = `<div class="detail-head"><div><div class="detail-title"><span class="code">${esc(row.code)}</span><span class="${news && row.soe ? "soename" : ""}">${esc(row.name || "")}</span>${dayMark(row)}${scoreHtml}</div>${cap}<p class="muted">${esc(row.date)}<span class="pill ${pillCls}">${pill}</span></p></div></div>
     <div class="metrics">
       <div><span>收盘</span><b>${Number(row.price).toFixed(2)}</b></div>
       <div><span>涨跌</span><b class="${cls}">${sign}${pct.toFixed(2)}%</b></div>
-      <div><span>${news ? "参考价" : short ? "连板" : broken ? "炸板日" : "止损参考"}</span><b>${stopText}</b></div>
+      <div><span>${news ? "参考价" : short || shelf ? "连板" : broken ? "炸板日" : "止损参考"}</span><b>${stopText}</b></div>
       <div><span>${targetLabel}</span><b>${targetText}</b></div>
     </div>
     <div class="kline-wrap"><svg id="kline-svg" class="kline" role="img" aria-label="日K和成交额"></svg><div id="kline-tip" class="kline-tip" hidden></div><div class="kzoom"><button type="button" id="kzoom-in" aria-label="放大">+</button><button type="button" id="kzoom-out" aria-label="缩小">−</button></div></div>
@@ -867,8 +867,8 @@ async function openDetail(code, name) {
   const flags = (data.flags || []).slice().sort((a, b) => Number(b.on) - Number(a.on)).map(f => `<div class="flag ${f.on ? "on" : "off"}"><div class="flag-h"><b>${esc(f.label)}</b><span class="state">${f.on ? "命中" : "未中"}</span></div><div class="muted">${esc(f.text)}</div></div>`).join("");
   const stop = useNews || useShort || useBreak ? null : useShelf ? shelfRow.stop : data.stop;
   const target = useNews || useShort || useBreak ? null : useShelf ? shelfRow.target : data.target;
-  const targetLabel = useNews ? "公告" : useShort ? "模型" : useBreak ? "放量" : useShelf ? "首板收盘" : "2:1 目标";
-  const targetText = useNews ? dateLabel(newsRow.news_date) : useShort ? `${Number(shortRow.score).toFixed(1)}%` : useBreak ? `${Number(breakRow.score).toFixed(1)} 倍` : (target == null ? "—" : Number(target).toFixed(2));
+  const targetLabel = useNews ? "公告" : useShort ? "模型" : useBreak ? "放量" : useShelf ? "封板" : "2:1 目标";
+  const targetText = useNews ? dateLabel(newsRow.news_date) : useShort ? `${Number(shortRow.score).toFixed(1)}%` : useBreak ? `${Number(breakRow.score).toFixed(1)} 倍` : useShelf ? (shelfRow.seal || "—") : (target == null ? "—" : Number(target).toFixed(2));
   const scoreHtml = (useShelf || useNews) ? "" : `<span class="score ${scoreCls}">${Number(useBreak ? breakRow.score : useShort ? shortRow.score : data.score).toFixed(1)}</span>`;
   const pill = useNews
     ? `<span class="pill ${newsRow.soe ? "soe" : "yes"}">${newsRow.soe ? "国资" : "三日大利好"}</span>`
@@ -877,7 +877,7 @@ async function openDetail(code, name) {
     : useBreak
     ? `<span class="pill yes">底部炸板</span>`
     : useShelf
-    ? `<span class="pill yes">地量回平台</span>`
+    ? `<span class="pill yes">两连板</span>`
     : `<span class="pill ${data.entry ? "yes" : "no"}">${data.entry ? "符合入场" : "不符合入场"}</span>`;
   const below = useNews
     ? `<h2 class="block-title">${newsRow.soe ? "国资" : "三日大利好"}</h2><p class="${newsRow.soe ? "soe-note soename" : "muted"}">${esc(newsRow.news_note)}</p>`
@@ -886,13 +886,13 @@ async function openDetail(code, name) {
     : useBreak
     ? `<h2 class="block-title">底部炸板</h2><p class="muted">${esc(breakRow.break_note)}</p>`
     : useShelf
-    ? `<h2 class="block-title">地量回平台</h2><p class="muted">${esc(shelfRow.shelf_note)}</p>`
+    ? `<h2 class="block-title">两连板</h2><p class="muted">${esc(shelfRow.shelf_note)}</p>`
     : `<h2 class="block-title">规则对照</h2>${flags}`;
   detailEl.innerHTML = `<div class="detail-head"><div><div class="detail-title"><span class="code">${esc(data.code)}</span><span class="${useNews && newsRow.soe ? "soename" : ""}">${esc(name || "")}</span>${dayMark(known)}${scoreHtml}</div><p class="muted capline">总市值 ${capText(totalMv)} · 流通市值 ${capText(floatMv)}</p><p class="muted">${esc(data.date)}${pill}</p></div></div>
     <div class="metrics">
       <div><span>收盘</span><b>${Number(data.price).toFixed(2)}</b></div>
       <div><span>涨跌</span><b class="${cls}">${sign}${pct.toFixed(2)}%</b></div>
-      <div><span>${useNews ? "来源" : useShort ? "连板" : useBreak ? "炸板日" : "止损参考"}</span><b>${useNews ? "公司公告" : useShort ? (shortRow.lbc ? `${shortRow.lbc} 板` : "—") : useBreak ? dateLabel(breakRow.break_date) : (stop == null ? "—" : Number(stop).toFixed(2))}</b></div>
+      <div><span>${useNews ? "来源" : useShort || useShelf ? "连板" : useBreak ? "炸板日" : "止损参考"}</span><b>${useNews ? "公司公告" : useShort ? (shortRow.lbc ? `${shortRow.lbc} 板` : "—") : useShelf ? (shelfRow.lbc ? `${shelfRow.lbc} 板` : "—") : useBreak ? dateLabel(breakRow.break_date) : (stop == null ? "—" : Number(stop).toFixed(2))}</b></div>
       <div><span>${targetLabel}</span><b>${targetText}</b></div>
     </div>
     <div class="kline-wrap"><svg id="kline-svg" class="kline" role="img" aria-label="日K和成交额"></svg><div id="kline-tip" class="kline-tip" hidden></div><div class="kzoom"><button type="button" id="kzoom-in" aria-label="放大">+</button><button type="button" id="kzoom-out" aria-label="缩小">−</button></div></div>
