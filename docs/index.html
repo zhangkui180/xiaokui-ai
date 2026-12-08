@@ -225,7 +225,7 @@ function shown() {
     return prefix === "all" || r.prefix === prefix;
   });
   if (cbOnly) return rows.slice();
-  if (shortOnly || breakOnly) return rows.slice().sort((a, b) => (Number(a.group_order) - Number(b.group_order)) || b.score - a.score || a.code.localeCompare(b.code));
+  if (shortOnly || breakOnly || shelfOnly) return rows.slice().sort((a, b) => (Number(a.group_order) - Number(b.group_order)) || b.score - a.score || a.code.localeCompare(b.code));
   if (newsOnly) {
     return rows.slice().sort((a, b) => Number(b.soe) - Number(a.soe) || String(b.news_date).localeCompare(String(a.news_date)) || a.code.localeCompare(b.code));
   }
@@ -266,6 +266,9 @@ function renderList() {
     countEl.innerHTML = `${scope} ${rows.length} 只 · ${esc(shortMeta.phase || "最新收盘")}<br>${esc(shortMeta.advice || shortMeta.text || "")}`;
   } else if (breakOnly) {
     countEl.innerHTML = `${scope} ${rows.length} 只 · ${esc(breakMeta.begin || "")} 至 ${esc(breakMeta.end || "")}<br>${esc(breakMeta.text || "")}`;
+  } else if (shelfOnly) {
+    const broken = rows.filter(r => r.group === "断板").length;
+    countEl.textContent = `${scope} ${rows.length} 只 · 封住 ${rows.length - broken} · 断板 ${broken}`;
   } else {
     countEl.textContent = `${scope} ${rows.length} 只${cbNote}`;
   }
@@ -295,8 +298,8 @@ function renderList() {
     const scoreCls = Number(r.score) >= 30 ? "hi" : Number(r.score) >= 22 ? "mid" : "lo";
     const scoreHtml = (r.shelf_note || r.news_note) ? "" : `<span class="score ${scoreCls}">${Number(r.score).toFixed(1)}</span>`;
     const hit = r.soe ? " soehit" : "";
-    const groupHead = (shortOnly || breakOnly) && r.group !== lastGroup ? `<p class="muted cbhead">${esc(r.group)}</p>` : "";
-    if (shortOnly || breakOnly) lastGroup = r.group || "";
+    const groupHead = (shortOnly || breakOnly || shelfOnly) && r.group !== lastGroup ? `<p class="muted cbhead">${esc(r.group)}</p>` : "";
+    if (shortOnly || breakOnly || shelfOnly) lastGroup = r.group || "";
     return `${groupHead}<button class="card${hit} ${r.code === selected ? "selected" : ""}" data-code="${r.code}">
       <div class="row1"><span class="id"><span class="code">${r.code}</span><span class="name">${esc(r.name)}</span>${dayMark(r)}${scoreHtml}${st}</span></div>
       <div class="muted capline">总市值 ${capText(r.total_mv)} · 流通市值 ${capText(r.float_mv)}</div>
@@ -791,7 +794,7 @@ async function showPublishedDetail(row) {
     : (soeDeals[row.code] ? `<p class="muted soe-note">${esc(soeDeals[row.code])}</p>` : "");
   const cap = `<p class="muted capline">总市值 ${capText(row.total_mv)} · 流通市值 ${capText(row.float_mv)}</p>`;
   const scoreHtml = (shelf || news) ? "" : `<span class="score ${scoreCls}">${Number(row.score).toFixed(1)}</span>`;
-  const pill = news ? (row.soe ? "国资" : "三日大利好") : short ? "短线新战法" : broken ? "底部炸板" : shelf ? "两连板" : "符合入场";
+  const pill = news ? (row.soe ? "国资" : "三日大利好") : short ? "短线新战法" : broken ? "底部炸板" : shelf ? ((row.tags || []).includes("断板") ? "断板" : "两连板") : "符合入场";
   const pillCls = news && row.soe ? "soe" : "yes";
   const targetLabel = news ? "公告" : short ? "模型" : broken ? "放量" : shelf ? "封板" : "2:1 目标";
   const targetText = news ? dateLabel(row.news_date) : short ? `${Number(row.score).toFixed(1)}%` : broken ? `${Number(row.score).toFixed(1)} 倍` : shelf ? (row.seal || "—") : (row.target == null ? "—" : Number(row.target).toFixed(2));
@@ -877,7 +880,7 @@ async function openDetail(code, name) {
     : useBreak
     ? `<span class="pill yes">底部炸板</span>`
     : useShelf
-    ? `<span class="pill yes">两连板</span>`
+    ? `<span class="pill yes">${(shelfRow.tags || []).includes("断板") ? "断板" : "两连板"}</span>`
     : `<span class="pill ${data.entry ? "yes" : "no"}">${data.entry ? "符合入场" : "不符合入场"}</span>`;
   const below = useNews
     ? `<h2 class="block-title">${newsRow.soe ? "国资" : "三日大利好"}</h2><p class="${newsRow.soe ? "soe-note soename" : "muted"}">${esc(newsRow.news_note)}</p>`
@@ -886,7 +889,7 @@ async function openDetail(code, name) {
     : useBreak
     ? `<h2 class="block-title">底部炸板</h2><p class="muted">${esc(breakRow.break_note)}</p>`
     : useShelf
-    ? `<h2 class="block-title">两连板</h2><p class="muted">${esc(shelfRow.shelf_note)}</p>`
+    ? `<h2 class="block-title">${(shelfRow.tags || []).includes("断板") ? "断板" : "两连板"}</h2><p class="muted">${esc(shelfRow.shelf_note)}</p>`
     : `<h2 class="block-title">规则对照</h2>${flags}`;
   detailEl.innerHTML = `<div class="detail-head"><div><div class="detail-title"><span class="code">${esc(data.code)}</span><span class="${useNews && newsRow.soe ? "soename" : ""}">${esc(name || "")}</span>${dayMark(known)}${scoreHtml}</div><p class="muted capline">总市值 ${capText(totalMv)} · 流通市值 ${capText(floatMv)}</p><p class="muted">${esc(data.date)}${pill}</p></div></div>
     <div class="metrics">
