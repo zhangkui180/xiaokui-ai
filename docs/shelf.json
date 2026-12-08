@@ -1,1 +1,225 @@
-{"meta": {"asof": "2026-12-07", "count": 5, "text": "当天收盘封住的两连板。"}, "rows": [{"code": "603919", "name": "金徽酒", "board": "沪A", "prefix": "6", "date": "2026-12-07", "price": 18.92, "pct": 10.0, "score": 68798, "entry": true, "tags": ["两连板"], "lbc": 2, "seal": "13:12", "stop": null, "target": null, "st": false, "total_mv": 9597000000.0, "float_mv": 9597000000.0, "days": 1, "sector": "白酒Ⅱ", "shelf_note": "今天是第 2 个涨停，13:12 封板，炸开 2 次还是封住了，换手 6.9%。"}, {"code": "000521", "name": "长虹美菱", "board": "深A主板", "prefix": "0", "date": "2026-12-07", "price": 5.52, "pct": 9.96, "score": 106961, "entry": true, "tags": ["两连板"], "lbc": 2, "seal": "09:30", "stop": null, "target": null, "st": false, "total_mv": 5685000000.0, "float_mv": 4832000000.0, "days": 1, "sector": "白色家电", "shelf_note": "今天是第 2 个涨停，09:30 封板，炸开 2 次还是封住了，换手 13.0%。"}, {"code": "002855", "name": "捷荣技术", "board": "深A主板", "prefix": "0", "date": "2026-12-07", "price": 13.11, "pct": 9.98, "score": 107000, "entry": true, "tags": ["两连板"], "lbc": 2, "seal": "09:30", "stop": null, "target": null, "st": false, "total_mv": 3231000000.0, "float_mv": 3228000000.0, "days": 1, "sector": "消费电子", "shelf_note": "今天是第 2 个涨停，09:30 封板，没炸开，换手 2.5%。"}, {"code": "603038", "name": "华立股份", "board": "沪A", "prefix": "6", "date": "2026-12-07", "price": 14.37, "pct": 10.03, "score": 107498, "entry": true, "tags": ["两连板"], "lbc": 2, "seal": "09:25", "stop": null, "target": null, "st": false, "total_mv": 3861000000.0, "float_mv": 3861000000.0, "days": 1, "sector": "装修建材", "shelf_note": "今天是第 2 个涨停，09:25 封板，没炸开，换手 1.4%。"}, {"code": "603838", "name": "四通股份", "board": "沪A", "prefix": "6", "date": "2026-12-07", "price": 14.15, "pct": 10.03, "score": 107498, "entry": true, "tags": ["两连板"], "lbc": 2, "seal": "09:25", "stop": null, "target": null, "st": false, "total_mv": 4528000000.0, "float_mv": 4528000000.0, "days": 1, "sector": "家居用品", "shelf_note": "今天是第 2 个涨停，09:25 封板，没炸开，换手 0.1%。"}]}
+{
+  "meta": {
+    "asof": "2026-12-08",
+    "count": 9,
+    "text": "当天收盘封住的两连板。"
+  },
+  "rows": [
+    {
+      "code": "001306",
+      "name": "夏厦精密",
+      "board": "深A主板",
+      "prefix": "0",
+      "date": "2026-12-08",
+      "price": 63.07,
+      "pct": 9.99,
+      "score": 56470,
+      "entry": true,
+      "tags": [
+        "两连板"
+      ],
+      "lbc": 2,
+      "seal": "14:35",
+      "stop": null,
+      "target": null,
+      "st": false,
+      "total_mv": 3965999999.9999995,
+      "float_mv": 3929999999.9999995,
+      "days": 1,
+      "sector": "通用设备",
+      "shelf_note": "今天是第 2 个涨停，14:35 封板，炸开 2 次还是封住了，换手 5.9%。"
+    },
+    {
+      "code": "603040",
+      "name": "新坐标",
+      "board": "沪A",
+      "prefix": "6",
+      "date": "2026-12-08",
+      "price": 43.8,
+      "pct": 9.99,
+      "score": 88563,
+      "entry": true,
+      "tags": [
+        "两连板"
+      ],
+      "lbc": 2,
+      "seal": "11:14",
+      "stop": null,
+      "target": null,
+      "st": false,
+      "total_mv": 8644000000.0,
+      "float_mv": 8644000000.0,
+      "days": 1,
+      "sector": "汽车零部",
+      "shelf_note": "今天是第 2 个涨停，11:14 封板，炸开 4 次还是封住了，换手 5.9%。"
+    },
+    {
+      "code": "603112",
+      "name": "华翔股份",
+      "board": "沪A",
+      "prefix": "6",
+      "date": "2026-12-08",
+      "price": 19.18,
+      "pct": 9.98,
+      "score": 89772,
+      "entry": true,
+      "tags": [
+        "两连板"
+      ],
+      "lbc": 2,
+      "seal": "11:02",
+      "stop": null,
+      "target": null,
+      "st": false,
+      "total_mv": 10356000000.0,
+      "float_mv": 10254000000.0,
+      "days": 1,
+      "sector": "家电零部",
+      "shelf_note": "今天是第 2 个涨停，11:02 封板，炸开 1 次还是封住了，换手 7.3%。"
+    },
+    {
+      "code": "603080",
+      "name": "新疆火炬",
+      "board": "沪A",
+      "prefix": "6",
+      "date": "2026-12-08",
+      "price": 23.88,
+      "pct": 10.0,
+      "score": 94696,
+      "entry": true,
+      "tags": [
+        "两连板"
+      ],
+      "lbc": 2,
+      "seal": "10:53",
+      "stop": null,
+      "target": null,
+      "st": false,
+      "total_mv": 3379000000.0,
+      "float_mv": 3379000000.0,
+      "days": 1,
+      "sector": "燃气Ⅱ",
+      "shelf_note": "今天是第 2 个涨停，10:53 封板，没炸开，换手 11.4%。"
+    },
+    {
+      "code": "603273",
+      "name": "天元智能",
+      "board": "沪A",
+      "prefix": "6",
+      "date": "2026-12-08",
+      "price": 14.53,
+      "pct": 9.99,
+      "score": 106349,
+      "entry": true,
+      "tags": [
+        "两连板"
+      ],
+      "lbc": 2,
+      "seal": "09:36",
+      "stop": null,
+      "target": null,
+      "st": false,
+      "total_mv": 3130000000.0,
+      "float_mv": 3114000000.0,
+      "days": 1,
+      "sector": "工程机械",
+      "shelf_note": "今天是第 2 个涨停，09:36 封板，没炸开，换手 3.0%。"
+    },
+    {
+      "code": "601579",
+      "name": "会稽山",
+      "board": "沪A",
+      "prefix": "6",
+      "date": "2026-12-08",
+      "price": 24.22,
+      "pct": 9.99,
+      "score": 106658,
+      "entry": true,
+      "tags": [
+        "两连板"
+      ],
+      "lbc": 2,
+      "seal": "09:33",
+      "stop": null,
+      "target": null,
+      "st": false,
+      "total_mv": 11613000000.0,
+      "float_mv": 11613000000.0,
+      "days": 1,
+      "sector": "非白酒",
+      "shelf_note": "今天是第 2 个涨停，09:33 封板，炸开 1 次还是封住了，换手 10.6%。"
+    },
+    {
+      "code": "002868",
+      "name": "绿康生化",
+      "board": "深A主板",
+      "prefix": "0",
+      "date": "2026-12-08",
+      "price": 19.95,
+      "pct": 9.98,
+      "score": 106991,
+      "entry": true,
+      "tags": [
+        "两连板"
+      ],
+      "lbc": 2,
+      "seal": "09:30",
+      "stop": null,
+      "target": null,
+      "st": false,
+      "total_mv": 3101000000.0,
+      "float_mv": 2143000000.0,
+      "days": 1,
+      "sector": "动物保健",
+      "shelf_note": "今天是第 2 个涨停，09:30 封板，没炸开，换手 1.3%。"
+    },
+    {
+      "code": "600280",
+      "name": "中央商场",
+      "board": "沪A",
+      "prefix": "6",
+      "date": "2026-12-08",
+      "price": 3.5,
+      "pct": 10.06,
+      "score": 106999,
+      "entry": true,
+      "tags": [
+        "两连板"
+      ],
+      "lbc": 2,
+      "seal": "09:30",
+      "stop": null,
+      "target": null,
+      "st": false,
+      "total_mv": 3949000000.0,
+      "float_mv": 3949000000.0,
+      "days": 1,
+      "sector": "一般零售",
+      "shelf_note": "今天是第 2 个涨停，09:30 封板，没炸开，换手 5.3%。"
+    },
+    {
+      "code": "000721",
+      "name": "西安饮食",
+      "board": "深A主板",
+      "prefix": "0",
+      "date": "2026-12-08",
+      "price": 6.86,
+      "pct": 9.94,
+      "score": 107500,
+      "entry": true,
+      "tags": [
+        "两连板"
+      ],
+      "lbc": 2,
+      "seal": "09:25",
+      "stop": null,
+      "target": null,
+      "st": false,
+      "total_mv": 3936999999.9999995,
+      "float_mv": 3515000000.0,
+      "days": 1,
+      "sector": "酒店餐饮",
+      "shelf_note": "今天是第 2 个涨停，09:25 封板，没炸开，换手 1.7%。"
+    }
+  ]
+}
