@@ -151,10 +151,8 @@
       <button class="tab" data-prefix="0">深A主板</button>
       <button class="tab" id="sectorBtn" data-prefix="sector" type="button" hidden>行业</button>
     </div>
-    <button class="hotbtn" id="hotbtn" type="button">高度吻合</button>
     <button class="hotbtn" id="soebtn" type="button">注入重组国资</button>
     <button class="hotbtn" id="shelfbtn" type="button">两连板</button>
-    <button class="hotbtn" id="newsbtn" type="button">三日大利好</button>
     <button class="hotbtn" id="cbbtn" type="button">可转债博弈</button>
     <button class="hotbtn" id="shortbtn" type="button">短线新战法</button>
   </div>
@@ -946,20 +944,6 @@ document.querySelectorAll(".tab").forEach(btn => btn.onclick = () => {
   if (btn.dataset.prefix === "sector") selectSector();
   else setBoard(btn.dataset.prefix);
 });
-document.getElementById("hotbtn").onclick = () => {
-  if (cbOnly) clearDetail();
-  hotOnly = true;
-  soeOnly = false;
-  shelfOnly = false;
-  newsOnly = false;
-  cbOnly = false;
-  shortOnly = false;
-  breakOnly = false;
-  sectorOnly = false;
-  document.querySelectorAll(".tab, .hotbtn").forEach(b => b.classList.remove("active"));
-  document.getElementById("hotbtn").classList.add("active");
-  renderList();
-};
 document.getElementById("soebtn").onclick = () => {
   if (cbOnly) clearDetail();
   soeOnly = true;
@@ -986,20 +970,6 @@ document.getElementById("shelfbtn").onclick = () => {
   sectorOnly = false;
   document.querySelectorAll(".tab, .hotbtn").forEach(b => b.classList.remove("active"));
   document.getElementById("shelfbtn").classList.add("active");
-  renderList();
-};
-document.getElementById("newsbtn").onclick = () => {
-  if (cbOnly) clearDetail();
-  newsOnly = true;
-  shelfOnly = false;
-  soeOnly = false;
-  hotOnly = false;
-  cbOnly = false;
-  shortOnly = false;
-  breakOnly = false;
-  sectorOnly = false;
-  document.querySelectorAll(".tab, .hotbtn").forEach(b => b.classList.remove("active"));
-  document.getElementById("newsbtn").classList.add("active");
   renderList();
 };
 document.getElementById("cbbtn").onclick = () => {
@@ -1074,11 +1044,9 @@ async function selectDate(day) {
     shortOnly = false;
     breakOnly = false;
     const shelfBtn = document.getElementById("shelfbtn");
-    const newsBtn = document.getElementById("newsbtn");
     const cbBtn = document.getElementById("cbbtn");
     const shortBtn = document.getElementById("shortbtn");
     if (shelfBtn) shelfBtn.classList.remove("active");
-    if (newsBtn) newsBtn.classList.remove("active");
     if (cbBtn) cbBtn.classList.remove("active");
     if (shortBtn) shortBtn.classList.remove("active");
     const all = document.querySelector('.tab[data-prefix="all"]');
@@ -1208,13 +1176,6 @@ async function boot() {
     }
   } catch (e) {}
   try {
-    const newsRes = await fetch(localTool ? "/goodnews.json" : "goodnews.json", {cache: "no-store"});
-    if (newsRes.ok) {
-      const news = await newsRes.json();
-      if (news && Array.isArray(news.rows)) newsRows = news.rows;
-    }
-  } catch (e) {}
-  try {
     const cbRes = await fetch(localTool ? "/cb.json" : "cb.json", {cache: "no-store"});
     if (cbRes.ok) {
       const cb = await cbRes.json();
@@ -1242,7 +1203,6 @@ async function boot() {
   viewDate = (data.meta && data.meta.asof) || historyDates[0] || "";
   applyMeta(data);
   renderDates();
-  document.getElementById("hotbtn").textContent = "高度吻合";
   renderList();
   if (localTool && (board.rows || []).some(r => !Number(r.total_mv) || !Number(r.float_mv))) {
     const pullCaps = async (wait) => {
