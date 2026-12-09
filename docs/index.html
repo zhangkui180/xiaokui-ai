@@ -157,7 +157,6 @@
     <button class="hotbtn" id="newsbtn" type="button">三日大利好</button>
     <button class="hotbtn" id="cbbtn" type="button">可转债博弈</button>
     <button class="hotbtn" id="shortbtn" type="button">短线新战法</button>
-    <button class="hotbtn" id="breakbtn" type="button">底部炸板</button>
   </div>
   <div class="layout">
     <section>
@@ -1032,21 +1031,6 @@ document.getElementById("shortbtn").onclick = () => {
   clearDetail();
   renderList();
 };
-document.getElementById("breakbtn").onclick = () => {
-  if (cbOnly) clearDetail();
-  breakOnly = true;
-  shortOnly = false;
-  cbOnly = false;
-  newsOnly = false;
-  shelfOnly = false;
-  soeOnly = false;
-  hotOnly = false;
-  sectorOnly = false;
-  document.querySelectorAll(".tab, .hotbtn").forEach(b => b.classList.remove("active"));
-  document.getElementById("breakbtn").classList.add("active");
-  clearDetail();
-  renderList();
-};
 function dateLabel(day) {
   const parts = String(day || "").split("-");
   if (parts.length !== 3) return day || "—";
@@ -1093,12 +1077,10 @@ async function selectDate(day) {
     const newsBtn = document.getElementById("newsbtn");
     const cbBtn = document.getElementById("cbbtn");
     const shortBtn = document.getElementById("shortbtn");
-    const breakBtn = document.getElementById("breakbtn");
     if (shelfBtn) shelfBtn.classList.remove("active");
     if (newsBtn) newsBtn.classList.remove("active");
     if (cbBtn) cbBtn.classList.remove("active");
     if (shortBtn) shortBtn.classList.remove("active");
-    if (breakBtn) breakBtn.classList.remove("active");
     const all = document.querySelector('.tab[data-prefix="all"]');
     if (all) all.classList.add("active");
     prefix = "all";
@@ -1246,14 +1228,6 @@ async function boot() {
       const short = await shortRes.json();
       if (short && Array.isArray(short.rows)) shortRows = short.rows;
       if (short && short.meta) shortMeta = short.meta;
-    }
-  } catch (e) {}
-  try {
-    const breakRes = await fetch(localTool ? "/break.json" : "break.json", {cache: "no-store"});
-    if (breakRes.ok) {
-      const broken = await breakRes.json();
-      if (broken && Array.isArray(broken.rows)) breakRows = broken.rows;
-      if (broken && broken.meta) breakMeta = broken.meta;
     }
   } catch (e) {}
   if (!localTool && historyDates.length < 2) {
