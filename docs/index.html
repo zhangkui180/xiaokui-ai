@@ -153,6 +153,7 @@
     </div>
     <button class="hotbtn" id="soebtn" type="button">注入重组国资</button>
     <button class="hotbtn" id="shelfbtn" type="button">两连板</button>
+    <button class="hotbtn" id="firstbtn" type="button">首板</button>
     <button class="hotbtn" id="cbbtn" type="button">可转债博弈</button>
     <button class="hotbtn" id="shortbtn" type="button">短线新战法</button>
   </div>
@@ -175,6 +176,9 @@ let hotOnly = false;
 let soeOnly = false;
 let shelfOnly = false;
 let shelfRows = [];
+let firstOnly = false;
+let firstRows = [];
+let firstMeta = {};
 let newsOnly = false;
 let newsRows = [];
 let cbOnly = false;
@@ -210,19 +214,19 @@ const countEl = document.getElementById("count");
 
 function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function shown() {
-  const source = breakOnly ? breakRows : shortOnly ? shortRows : cbOnly ? cbRows : newsOnly ? newsRows : shelfOnly ? shelfRows : board.rows;
+  const source = breakOnly ? breakRows : shortOnly ? shortRows : cbOnly ? cbRows : newsOnly ? newsRows : shelfOnly ? shelfRows : firstOnly ? firstRows : board.rows;
   const rows = source.filter(r => {
     const name = String(r.name || "");
     if (!cbOnly && !shortOnly && String(r.code || "").startsWith("3")) return false;
     if (r.st || name.toUpperCase().includes("ST") || name.includes("退")) return false;
-    if (cbOnly || newsOnly || shelfOnly || shortOnly || breakOnly) return true;
+    if (cbOnly || newsOnly || shelfOnly || firstOnly || shortOnly || breakOnly) return true;
     if (soeOnly) return !!soeDeals[r.code];
     if (hotOnly) return coreTags(r).length >= 2;
     if (sectorOnly) return String(r.sector || "") === topSectorName;
     return prefix === "all" || r.prefix === prefix;
   });
   if (cbOnly) return rows.slice();
-  if (shortOnly || breakOnly || shelfOnly) return rows.slice().sort((a, b) => (Number(a.group_order) - Number(b.group_order)) || b.score - a.score || a.code.localeCompare(b.code));
+  if (shortOnly || breakOnly || shelfOnly || firstOnly) return rows.slice().sort((a, b) => (Number(a.group_order) - Number(b.group_order)) || b.score - a.score || a.code.localeCompare(b.code));
   if (newsOnly) {
     return rows.slice().sort((a, b) => Number(b.soe) - Number(a.soe) || String(b.news_date).localeCompare(String(a.news_date)) || a.code.localeCompare(b.code));
   }
@@ -257,7 +261,7 @@ function renderSector() {
 function renderList() {
   renderSector();
   const rows = shown();
-  const scope = breakOnly ? "底部炸板" : shortOnly ? "短线新战法" : cbOnly ? "可转债博弈" : newsOnly ? "三日大利好" : shelfOnly ? "两连板" : soeOnly ? "注入重组国资" : hotOnly ? "高度吻合" : sectorOnly ? sectorLabel(topSectorName) : "当前";
+  const scope = breakOnly ? "底部炸板" : shortOnly ? "短线新战法" : cbOnly ? "可转债博弈" : newsOnly ? "三日大利好" : shelfOnly ? "两连板" : firstOnly ? "首板" : soeOnly ? "注入重组国资" : hotOnly ? "高度吻合" : sectorOnly ? sectorLabel(topSectorName) : "当前";
   const cbNote = shortOnly ? "" : cbOnly ? ` · 六条都过 ${cbMeta.picked || 0} · 只差一条 ${cbMeta.near || 0}` : "";
   if (shortOnly) {
     countEl.innerHTML = `${scope} ${rows.length} 只 · ${esc(shortMeta.phase || "最新收盘")}<br>${esc(shortMeta.advice || shortMeta.text || "")}`;
@@ -266,6 +270,8 @@ function renderList() {
   } else if (shelfOnly) {
     const broke = rows.filter(r => r.group === "断板").length;
     countEl.textContent = `两连板 ${rows.length - broke} 只 · 断板 ${broke} 只`;
+  } else if (firstOnly) {
+    countEl.innerHTML = `首板 ${rows.length} 只<br>${esc(firstMeta.text || "")}`;
   } else {
     countEl.textContent = `${scope} ${rows.length} 只${cbNote}`;
   }
@@ -289,11 +295,11 @@ function renderList() {
     const cls = pct > 0 ? "up" : pct < 0 ? "down" : "";
     const sign = pct > 0 ? "+" : "";
     const tags = (r.tags || []).map(t => `<span class="tag${t === "国资" ? " soetag" : ""}">${esc(t)}</span>`).join("");
-    const noteText = r.news_note || r.shelf_note || r.short_note || r.break_note || soeDeals[r.code] || "";
+    const noteText = r.news_note || r.shelf_note || r.first_note || r.short_note || r.break_note || soeDeals[r.code] || "";
     const soeNote = noteText ? `<div class="muted soe-note">${esc(noteText)}</div>` : "";
     const st = r.st ? `<span class="st">风险</span>` : "";
     const scoreCls = Number(r.score) >= 30 ? "hi" : Number(r.score) >= 22 ? "mid" : "lo";
-    const scoreHtml = (r.shelf_note || r.news_note) ? "" : `<span class="score ${scoreCls}">${Number(r.score).toFixed(1)}</span>`;
+    const scoreHtml = (r.shelf_note || r.news_note || r.first_note) ? "" : `<span class="score ${scoreCls}">${Number(r.score).toFixed(1)}</span>`;
     const hit = r.soe ? " soehit" : "";
     const groupHead = (shortOnly || breakOnly || shelfOnly) && r.group !== lastGroup ? `<p class="muted cbhead">${esc(r.group)}</p>` : "";
     if (shortOnly || breakOnly || shelfOnly) lastGroup = r.group || "";
@@ -304,7 +310,7 @@ function renderList() {
       <div class="tags">${tags}</div>
       ${soeNote}
     </button>`;
-  }).join("") || `<p class="empty">${breakOnly ? "这7天没有底部放量的首板炸板。" : shortOnly ? "这次没有筛进短线新战法的股票。" : cbOnly ? "这次没有筛进可转债博弈的正股。" : newsOnly ? "这三天没有筛出来的大利好。" : shelfOnly ? "今天没有封住的两连板，也没有昨天两连板今天断板的。" : soeOnly ? "这 70 只里没有注入、重组或国资大股东。" : hotOnly ? "没有高度吻合的股票。" : sectorOnly ? "这一天没有落在该行业的股票。" : "这一栏没有符合入场条件的股票。"}</p>`;
+  }).join("") || `<p class="empty">${breakOnly ? "这7天没有底部放量的首板炸板。" : shortOnly ? "这次没有筛进短线新战法的股票。" : cbOnly ? "这次没有筛进可转债博弈的正股。" : newsOnly ? "这三天没有筛出来的大利好。" : shelfOnly ? "今天没有封住的两连板，也没有昨天两连板今天断板的。" : firstOnly ? "这一个月没有只涨停过一次、而且没跌破涨停前价格的首板。" : soeOnly ? "这 70 只里没有注入、重组或国资大股东。" : hotOnly ? "没有高度吻合的股票。" : sectorOnly ? "这一天没有落在该行业的股票。" : "这一栏没有符合入场条件的股票。"}</p>`;
   const missLine = cbOnly && (cbMeta.missing || []).length ? `<p class="muted cbhead">文章里的${esc((cbMeta.missing || []).join("、"))}已经不在存续转债里。</p>` : "";
   if (missLine) listEl.insertAdjacentHTML("beforeend", missLine);
   listEl.querySelectorAll(".card").forEach(btn => btn.onclick = () => {
@@ -313,7 +319,7 @@ function renderList() {
       if (row) showCbDetail(row);
       return;
     }
-    const pool = breakOnly ? breakRows : shortOnly ? shortRows : newsOnly ? newsRows : shelfOnly ? shelfRows : board.rows;
+    const pool = breakOnly ? breakRows : shortOnly ? shortRows : newsOnly ? newsRows : shelfOnly ? shelfRows : firstOnly ? firstRows : board.rows;
     const row = pool.find(r => r.code === btn.dataset.code);
     openDetail(btn.dataset.code, row ? row.name : btn.dataset.code);
   });
@@ -777,6 +783,7 @@ async function showPublishedDetail(row) {
   const scoreCls = Number(row.score) >= 30 ? "hi" : Number(row.score) >= 22 ? "mid" : "lo";
   const tags = (row.tags || []).map(t => `<span class="tag${t === "国资" ? " soetag" : ""}">${esc(t)}</span>`).join("");
   const shelf = !!row.shelf_note;
+  const first = !!row.first_note;
   const news = !!row.news_note;
   const short = !!row.short_note;
   const broken = !!row.break_note;
@@ -788,21 +795,23 @@ async function showPublishedDetail(row) {
     ? `<p class="muted soe-note">${esc(row.break_note)}</p>`
     : shelf
     ? `<p class="muted soe-note">${esc(row.shelf_note)}</p>`
+    : first
+    ? `<p class="muted soe-note">${esc(row.first_note)}</p>`
     : (soeDeals[row.code] ? `<p class="muted soe-note">${esc(soeDeals[row.code])}</p>` : "");
   const cap = `<p class="muted capline">总市值 ${capText(row.total_mv)} · 流通市值 ${capText(row.float_mv)}</p>`;
-  const scoreHtml = (shelf || news) ? "" : `<span class="score ${scoreCls}">${Number(row.score).toFixed(1)}</span>`;
+  const scoreHtml = (shelf || news || first) ? "" : `<span class="score ${scoreCls}">${Number(row.score).toFixed(1)}</span>`;
   const shelfBroken = shelf && row.group === "断板";
-  const pill = news ? (row.soe ? "国资" : "三日大利好") : short ? "短线新战法" : broken ? "底部炸板" : shelfBroken ? "断板" : shelf ? "两连板" : "符合入场";
+  const pill = news ? (row.soe ? "国资" : "三日大利好") : short ? "短线新战法" : broken ? "底部炸板" : shelfBroken ? "断板" : shelf ? "两连板" : first ? "首板" : "符合入场";
   const pillCls = news && row.soe ? "soe" : "yes";
-  const targetLabel = news ? "公告" : short ? "模型" : broken ? "放量" : shelfBroken ? "状态" : shelf ? "封板" : "2:1 目标";
-  const targetText = news ? dateLabel(row.news_date) : short ? `${Number(row.score).toFixed(1)}%` : broken ? `${Number(row.score).toFixed(1)} 倍` : shelf ? (row.seal || "—") : (row.target == null ? "—" : Number(row.target).toFixed(2));
-  const stopText = news ? "—" : short ? (row.lbc ? `${row.lbc} 板` : "—") : shelfBroken ? "昨 2 板" : shelf ? (row.lbc ? `${row.lbc} 板` : "—") : broken ? dateLabel(row.break_date) : (row.stop == null ? "—" : Number(row.stop).toFixed(2));
+  const targetLabel = news ? "公告" : short ? "模型" : broken ? "放量" : first ? "封板" : shelfBroken ? "状态" : shelf ? "封板" : "2:1 目标";
+  const targetText = news ? dateLabel(row.news_date) : short ? `${Number(row.score).toFixed(1)}%` : broken ? `${Number(row.score).toFixed(1)} 倍` : first ? (row.seal || "—") : shelf ? (row.seal || "—") : (row.target == null ? "—" : Number(row.target).toFixed(2));
+  const stopText = news ? "—" : short ? (row.lbc ? `${row.lbc} 板` : "—") : first ? dateLabel(row.first_date) : shelfBroken ? "昨 2 板" : shelf ? (row.lbc ? `${row.lbc} 板` : "—") : broken ? dateLabel(row.break_date) : (row.stop == null ? "—" : Number(row.stop).toFixed(2));
   setFloatShares(row.float_mv, row.price);
   detailEl.innerHTML = `<div class="detail-head"><div><div class="detail-title"><span class="code">${esc(row.code)}</span><span class="${news && row.soe ? "soename" : ""}">${esc(row.name || "")}</span>${dayMark(row)}${scoreHtml}</div>${cap}<p class="muted">${esc(row.date)}<span class="pill ${pillCls}">${pill}</span></p></div></div>
     <div class="metrics">
       <div><span>收盘</span><b>${Number(row.price).toFixed(2)}</b></div>
       <div><span>涨跌</span><b class="${cls}">${sign}${pct.toFixed(2)}%</b></div>
-      <div><span>${news ? "参考价" : short || shelf ? "连板" : broken ? "炸板日" : "止损参考"}</span><b>${stopText}</b></div>
+      <div><span>${news ? "参考价" : short || shelf ? "连板" : first ? "首板日" : broken ? "炸板日" : "止损参考"}</span><b>${stopText}</b></div>
       <div><span>${targetLabel}</span><b>${targetText}</b></div>
     </div>
     <div class="kline-wrap"><svg id="kline-svg" class="kline" role="img" aria-label="日K和成交额"></svg><div id="kline-tip" class="kline-tip" hidden></div><div class="kzoom"><button type="button" id="kzoom-in" aria-label="放大">+</button><button type="button" id="kzoom-out" aria-label="缩小">−</button></div></div>
@@ -837,16 +846,17 @@ async function openDetail(code, name) {
   selected = code;
   renderList();
   if (!localTool || !viewingLatest()) {
-    const row = (breakOnly && breakRows.find(r => r.code === code)) || (shortOnly && shortRows.find(r => r.code === code)) || (newsOnly && newsRows.find(r => r.code === code)) || (shelfOnly && shelfRows.find(r => r.code === code)) || board.rows.find(r => r.code === code);
+    const row = (breakOnly && breakRows.find(r => r.code === code)) || (shortOnly && shortRows.find(r => r.code === code)) || (newsOnly && newsRows.find(r => r.code === code)) || (shelfOnly && shelfRows.find(r => r.code === code)) || (firstOnly && firstRows.find(r => r.code === code)) || board.rows.find(r => r.code === code);
     if (!row) { detailEl.innerHTML = `<p>没有数据</p>`; return; }
     await showPublishedDetail(row);
     return;
   }
   const shelfRow = shelfRows.find(r => r.code === code);
+  const firstRow = firstRows.find(r => r.code === code);
   const newsRow = newsRows.find(r => r.code === code);
   const shortRow = shortRows.find(r => r.code === code);
   const breakRow = breakRows.find(r => r.code === code);
-  const known = board.rows.find(r => r.code === code) || shelfRow || newsRow || shortRow || breakRow;
+  const known = board.rows.find(r => r.code === code) || shelfRow || firstRow || newsRow || shortRow || breakRow;
   detailEl.innerHTML = known
     ? `<div class="detail-head"><div><div class="detail-title"><span class="code">${esc(code)}</span><span>${esc(name || known.name || "")}</span>${dayMark(known)}</div><p class="muted capline">总市值 ${capText(known.total_mv)} · 流通市值 ${capText(known.float_mv)}</p><p class="muted">正在读取日K…</p></div></div>`
     : `<p class="muted">正在读取 ${esc(code)} 的日K…</p>`;
@@ -854,10 +864,11 @@ async function openDetail(code, name) {
   const data = await res.json();
   if (!data.ok) { detailEl.innerHTML = `<p>${esc(data.error || "没有数据")}</p>`; return; }
   const useShelf = shelfOnly && shelfRow;
+  const useFirst = firstOnly && firstRow;
   const useNews = newsOnly && newsRow;
   const useShort = shortOnly && shortRow;
   const useBreak = breakOnly && breakRow;
-  const picked = useNews ? newsRow : useShort ? shortRow : useBreak ? breakRow : useShelf ? shelfRow : null;
+  const picked = useNews ? newsRow : useShort ? shortRow : useBreak ? breakRow : useShelf ? shelfRow : useFirst ? firstRow : null;
   const totalMv = picked && Number(picked.total_mv) ? picked.total_mv : data.total_mv;
   const floatMv = picked && Number(picked.float_mv) ? picked.float_mv : data.float_mv;
   setFloatShares(floatMv, data.price);
@@ -866,12 +877,12 @@ async function openDetail(code, name) {
   const sign = pct > 0 ? "+" : "";
   const scoreCls = Number(data.score) >= 30 ? "hi" : Number(data.score) >= 22 ? "mid" : "lo";
   const flags = (data.flags || []).slice().sort((a, b) => Number(b.on) - Number(a.on)).map(f => `<div class="flag ${f.on ? "on" : "off"}"><div class="flag-h"><b>${esc(f.label)}</b><span class="state">${f.on ? "命中" : "未中"}</span></div><div class="muted">${esc(f.text)}</div></div>`).join("");
-  const stop = useNews || useShort || useBreak ? null : useShelf ? shelfRow.stop : data.stop;
-  const target = useNews || useShort || useBreak ? null : useShelf ? shelfRow.target : data.target;
+  const stop = useNews || useShort || useBreak || useFirst ? null : useShelf ? shelfRow.stop : data.stop;
+  const target = useNews || useShort || useBreak || useFirst ? null : useShelf ? shelfRow.target : data.target;
   const shelfBroken = useShelf && shelfRow.group === "断板";
-  const targetLabel = useNews ? "公告" : useShort ? "模型" : useBreak ? "放量" : shelfBroken ? "状态" : useShelf ? "封板" : "2:1 目标";
-  const targetText = useNews ? dateLabel(newsRow.news_date) : useShort ? `${Number(shortRow.score).toFixed(1)}%` : useBreak ? `${Number(breakRow.score).toFixed(1)} 倍` : useShelf ? (shelfRow.seal || "—") : (target == null ? "—" : Number(target).toFixed(2));
-  const scoreHtml = (useShelf || useNews) ? "" : `<span class="score ${scoreCls}">${Number(useBreak ? breakRow.score : useShort ? shortRow.score : data.score).toFixed(1)}</span>`;
+  const targetLabel = useNews ? "公告" : useShort ? "模型" : useBreak ? "放量" : useFirst ? "封板" : shelfBroken ? "状态" : useShelf ? "封板" : "2:1 目标";
+  const targetText = useNews ? dateLabel(newsRow.news_date) : useShort ? `${Number(shortRow.score).toFixed(1)}%` : useBreak ? `${Number(breakRow.score).toFixed(1)} 倍` : useFirst ? (firstRow.seal || "—") : useShelf ? (shelfRow.seal || "—") : (target == null ? "—" : Number(target).toFixed(2));
+  const scoreHtml = (useShelf || useNews || useFirst) ? "" : `<span class="score ${scoreCls}">${Number(useBreak ? breakRow.score : useShort ? shortRow.score : data.score).toFixed(1)}</span>`;
   const pill = useNews
     ? `<span class="pill ${newsRow.soe ? "soe" : "yes"}">${newsRow.soe ? "国资" : "三日大利好"}</span>`
     : useShort
@@ -880,6 +891,8 @@ async function openDetail(code, name) {
     ? `<span class="pill yes">底部炸板</span>`
     : useShelf
     ? `<span class="pill yes">${shelfBroken ? "断板" : "两连板"}</span>`
+    : useFirst
+    ? `<span class="pill yes">首板</span>`
     : `<span class="pill ${data.entry ? "yes" : "no"}">${data.entry ? "符合入场" : "不符合入场"}</span>`;
   const below = useNews
     ? `<h2 class="block-title">${newsRow.soe ? "国资" : "三日大利好"}</h2><p class="${newsRow.soe ? "soe-note soename" : "muted"}">${esc(newsRow.news_note)}</p>`
@@ -889,12 +902,14 @@ async function openDetail(code, name) {
     ? `<h2 class="block-title">底部炸板</h2><p class="muted">${esc(breakRow.break_note)}</p>`
     : useShelf
     ? `<h2 class="block-title">${shelfBroken ? "断板" : "两连板"}</h2><p class="muted">${esc(shelfRow.shelf_note)}</p>`
+    : useFirst
+    ? `<h2 class="block-title">首板</h2><p class="muted">${esc(firstRow.first_note)}</p>`
     : `<h2 class="block-title">规则对照</h2>${flags}`;
   detailEl.innerHTML = `<div class="detail-head"><div><div class="detail-title"><span class="code">${esc(data.code)}</span><span class="${useNews && newsRow.soe ? "soename" : ""}">${esc(name || "")}</span>${dayMark(known)}${scoreHtml}</div><p class="muted capline">总市值 ${capText(totalMv)} · 流通市值 ${capText(floatMv)}</p><p class="muted">${esc(data.date)}${pill}</p></div></div>
     <div class="metrics">
       <div><span>收盘</span><b>${Number(data.price).toFixed(2)}</b></div>
       <div><span>涨跌</span><b class="${cls}">${sign}${pct.toFixed(2)}%</b></div>
-      <div><span>${useNews ? "来源" : useShort || useShelf ? "连板" : useBreak ? "炸板日" : "止损参考"}</span><b>${useNews ? "公司公告" : useShort ? (shortRow.lbc ? `${shortRow.lbc} 板` : "—") : shelfBroken ? "昨 2 板" : useShelf ? (shelfRow.lbc ? `${shelfRow.lbc} 板` : "—") : useBreak ? dateLabel(breakRow.break_date) : (stop == null ? "—" : Number(stop).toFixed(2))}</b></div>
+      <div><span>${useNews ? "来源" : useShort || useShelf ? "连板" : useFirst ? "首板日" : useBreak ? "炸板日" : "止损参考"}</span><b>${useNews ? "公司公告" : useShort ? (shortRow.lbc ? `${shortRow.lbc} 板` : "—") : useFirst ? dateLabel(firstRow.first_date) : shelfBroken ? "昨 2 板" : useShelf ? (shelfRow.lbc ? `${shelfRow.lbc} 板` : "—") : useBreak ? dateLabel(breakRow.break_date) : (stop == null ? "—" : Number(stop).toFixed(2))}</b></div>
       <div><span>${targetLabel}</span><b>${targetText}</b></div>
     </div>
     <div class="kline-wrap"><svg id="kline-svg" class="kline" role="img" aria-label="日K和成交额"></svg><div id="kline-tip" class="kline-tip" hidden></div><div class="kzoom"><button type="button" id="kzoom-in" aria-label="放大">+</button><button type="button" id="kzoom-out" aria-label="缩小">−</button></div></div>
@@ -913,6 +928,7 @@ function setBoard(nextPrefix) {
   hotOnly = false;
   soeOnly = false;
   shelfOnly = false;
+  firstOnly = false;
   newsOnly = false;
   cbOnly = false;
   shortOnly = false;
@@ -930,6 +946,7 @@ function selectSector() {
   hotOnly = false;
   soeOnly = false;
   shelfOnly = false;
+  firstOnly = false;
   newsOnly = false;
   cbOnly = false;
   shortOnly = false;
@@ -949,6 +966,7 @@ document.getElementById("soebtn").onclick = () => {
   soeOnly = true;
   hotOnly = false;
   shelfOnly = false;
+  firstOnly = false;
   newsOnly = false;
   cbOnly = false;
   shortOnly = false;
@@ -961,6 +979,7 @@ document.getElementById("soebtn").onclick = () => {
 document.getElementById("shelfbtn").onclick = () => {
   if (cbOnly) clearDetail();
   shelfOnly = true;
+  firstOnly = false;
   soeOnly = false;
   hotOnly = false;
   newsOnly = false;
@@ -972,12 +991,28 @@ document.getElementById("shelfbtn").onclick = () => {
   document.getElementById("shelfbtn").classList.add("active");
   renderList();
 };
+document.getElementById("firstbtn").onclick = () => {
+  if (cbOnly) clearDetail();
+  firstOnly = true;
+  shelfOnly = false;
+  soeOnly = false;
+  hotOnly = false;
+  newsOnly = false;
+  cbOnly = false;
+  shortOnly = false;
+  breakOnly = false;
+  sectorOnly = false;
+  document.querySelectorAll(".tab, .hotbtn").forEach(b => b.classList.remove("active"));
+  document.getElementById("firstbtn").classList.add("active");
+  renderList();
+};
 document.getElementById("cbbtn").onclick = () => {
   cbOnly = true;
   shortOnly = false;
   breakOnly = false;
   newsOnly = false;
   shelfOnly = false;
+  firstOnly = false;
   soeOnly = false;
   hotOnly = false;
   sectorOnly = false;
@@ -993,6 +1028,7 @@ document.getElementById("shortbtn").onclick = () => {
   cbOnly = false;
   newsOnly = false;
   shelfOnly = false;
+  firstOnly = false;
   soeOnly = false;
   hotOnly = false;
   sectorOnly = false;
@@ -1037,16 +1073,19 @@ function rememberDates(data) {
 async function selectDate(day) {
   if (!day || day === viewDate) return;
   viewDate = day;
-  if ((shelfOnly || newsOnly || cbOnly || shortOnly || breakOnly) && historyDates.length && day !== historyDates[0]) {
+  if ((shelfOnly || firstOnly || newsOnly || cbOnly || shortOnly || breakOnly) && historyDates.length && day !== historyDates[0]) {
     shelfOnly = false;
+    firstOnly = false;
     newsOnly = false;
     cbOnly = false;
     shortOnly = false;
     breakOnly = false;
     const shelfBtn = document.getElementById("shelfbtn");
+    const firstBtn = document.getElementById("firstbtn");
     const cbBtn = document.getElementById("cbbtn");
     const shortBtn = document.getElementById("shortbtn");
     if (shelfBtn) shelfBtn.classList.remove("active");
+    if (firstBtn) firstBtn.classList.remove("active");
     if (cbBtn) cbBtn.classList.remove("active");
     if (shortBtn) shortBtn.classList.remove("active");
     const all = document.querySelector('.tab[data-prefix="all"]');
@@ -1173,6 +1212,14 @@ async function boot() {
     if (shelfRes.ok) {
       const shelf = await shelfRes.json();
       if (shelf && Array.isArray(shelf.rows)) shelfRows = shelf.rows;
+    }
+  } catch (e) {}
+  try {
+    const firstRes = await fetch(localTool ? "/first.json" : "first.json", {cache: "no-store"});
+    if (firstRes.ok) {
+      const first = await firstRes.json();
+      if (first && Array.isArray(first.rows)) firstRows = first.rows;
+      if (first && first.meta) firstMeta = first.meta;
     }
   } catch (e) {}
   try {
