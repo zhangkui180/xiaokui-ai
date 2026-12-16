@@ -310,7 +310,7 @@ function renderList() {
       <div class="tags">${tags}</div>
       ${soeNote}
     </button>`;
-  }).join("") || `<p class="empty">${breakOnly ? "这7天没有底部放量的首板炸板。" : shortOnly ? "这次没有筛进短线新战法的股票。" : cbOnly ? "这次没有筛进可转债博弈的正股。" : newsOnly ? "这三天没有筛出来的大利好。" : shelfOnly ? "今天没有封住的两连板，也没有昨天两连板今天断板的。" : firstOnly ? "这一个月没有只涨停过一次、而且没跌破涨停前价格的首板。" : soeOnly ? "这 70 只里没有注入、重组或国资大股东。" : hotOnly ? "没有高度吻合的股票。" : sectorOnly ? "这一天没有落在该行业的股票。" : "这一栏没有符合入场条件的股票。"}</p>`;
+  }).join("") || `<p class="empty">${breakOnly ? "这7天没有底部放量的首板炸板。" : shortOnly ? "这次没有筛进短线新战法的股票。" : cbOnly ? "这次没有筛进可转债博弈的正股。" : newsOnly ? "这三天没有筛出来的大利好。" : shelfOnly ? "今天没有封住的两连板，也没有昨天两连板今天断板的。" : firstOnly ? "这15个交易日没有只涨停过一次、而且没跌破涨停价的首板。" : soeOnly ? "这 70 只里没有注入、重组或国资大股东。" : hotOnly ? "没有高度吻合的股票。" : sectorOnly ? "这一天没有落在该行业的股票。" : "这一栏没有符合入场条件的股票。"}</p>`;
   const missLine = cbOnly && (cbMeta.missing || []).length ? `<p class="muted cbhead">文章里的${esc((cbMeta.missing || []).join("、"))}已经不在存续转债里。</p>` : "";
   if (missLine) listEl.insertAdjacentHTML("beforeend", missLine);
   listEl.querySelectorAll(".card").forEach(btn => btn.onclick = () => {
